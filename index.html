@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ShareKaroo – Global Social Network &amp; Community Discovery</title>
+    <meta
+      name="description"
+      content="Connect across cities, islands, and villages on ShareKaroo with encrypted messaging, AI identity verification, GPS discovery, and offline access."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ShareKaroo" />
+    <meta property="og:title" content="ShareKaroo – Global Social Network &amp; Community Discovery" />
+    <meta
+      property="og:description"
+      content="Connect across cities, islands, and villages on ShareKaroo with encrypted messaging, AI identity verification, GPS discovery, and offline access."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="ShareKaroo – Global Social Network &amp; Community Discovery" />
+    <meta
+      name="twitter:description"
+      content="Connect across cities, islands, and villages on ShareKaroo with encrypted messaging, AI identity verification, GPS discovery, and offline access."
+    />
+    <meta name="theme-color" content="#0F172A" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="ShareKaroo" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
+    <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin />
+    <link rel="dns-prefetch" href="https://firestore.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('sharekaroo_theme');
+          if (t === null || t === 'dark') {
+            document.documentElement.classList.add('dark');
+          }
+          var l = localStorage.getItem('sharekaroo_lang');
+          if (l) document.documentElement.lang = l;
+        } catch (e) {}
+      })();
+    </script>
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      onload="this.onload=null;this.rel='stylesheet'"
+    />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "ShareKaroo",
+        "applicationCategory": "SocialNetworkingApplication",
+        "operatingSystem": "All",
+        "description": "Global social network connecting cities, islands, and villages with AI identity verification, end-to-end encrypted messaging, GPS discovery, and offline sync.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      }
+    </script>
+  </head>
+  <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-teal-600/20 selection:text-teal-700 dark:selection:text-teal-300">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

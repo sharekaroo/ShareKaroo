@@ -1,0 +1,6 @@
+{
+  "name": "ShareKaroo",
+  "description": "Global social media platform connecting cities, islands, and villages with AI biometric identity verification, E2EE messaging, real-time GPS discovery, and offline PWA sync.",
+  "requestFramePermissions": ["camera", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,969 @@
+{
+  "entities": {
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Publicly visible social profile without PII",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 3, "maxLength": 24, "pattern": "^[a-z0-9_]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "bio": { "type": "string", "minLength": 0, "maxLength": 320 },
+        "avatarUrl": { "type": "string", "minLength": 0, "maxLength": 65536 },
+        "country": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "cityOrVillage": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "settlementType": { "type": "string", "enum": ["city", "island", "village"] },
+        "language": { "type": "string", "minLength": 2, "maxLength": 10 },
+        "preferredCurrency": { "type": "string", "minLength": 3, "maxLength": 6 },
+        "autoTranslate": { "type": "boolean" },
+        "verifiedIdentity": { "type": "boolean" },
+        "publicKeyJwk": { "type": "string", "minLength": 0, "maxLength": 1024 },
+        "privacyLevel": { "type": "string", "enum": ["public", "followers", "private"] },
+        "activeProfileType": { "type": "string", "enum": ["personal", "private", "business", "professional", "company_owner", "job", "creator"] },
+        "activeProfileLabel": { "type": "string", "minLength": 0, "maxLength": 64 },
+        "followersCount": { "type": "number" },
+        "followingCount": { "type": "number" },
+        "subscribersCount": { "type": "number" },
+        "friendsCount": { "type": "number" },
+        "giftsReceivedCount": { "type": "number" },
+        "postsCount": { "type": "number" },
+        "showOnlineStatus": { "type": "boolean" },
+        "lastSeenAt": { "type": "string", "format": "date-time" },
+        "backgroundMode": { "type": "string", "enum": ["preset", "pattern", "image"] },
+        "backgroundPreset": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "backgroundImageUrl": { "type": "string", "minLength": 0, "maxLength": 65536 },
+        "backgroundTint": { "type": "string", "enum": ["teal", "amber", "indigo", "emerald", "rose", "violet", "slate"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "displayName", "country", "cityOrVillage", "settlementType", "language", "verifiedIdentity", "privacyLevel", "followersCount", "followingCount", "postsCount", "createdAt", "updatedAt"]
+    },
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Owner-only PII, MFA, recovery codes, notification preferences, and cloud sync settings",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "mfaEnabled": { "type": "boolean" },
+        "totpSecret": { "type": "string", "minLength": 0, "maxLength": 64 },
+        "recoveryCodeHashes": { "type": "array", "description": "Up to 10 hashed single-use recovery codes" },
+        "locationSharing": { "type": "string", "enum": ["exact", "city", "hidden"] },
+        "analyticsOptIn": { "type": "boolean" },
+        "backupEnabled": { "type": "boolean" },
+        "notificationPrefs": { "type": "object", "description": "Owner notification and sound preferences" },
+        "lastCloudBackupAt": { "type": "string", "minLength": 0, "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "mfaEnabled", "locationSharing", "analyticsOptIn", "backupEnabled", "createdAt", "updatedAt"]
+    },
+    "UsernameClaim": {
+      "title": "UsernameClaim",
+      "description": "Unique username registry mapping lowercase handle to uid",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 3, "maxLength": 24, "pattern": "^[a-z0-9_]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "createdAt"]
+    },
+    "IdentityProfile": {
+      "title": "IdentityProfile",
+      "description": "Up to 7 specialized profiles under 1 user ID (personal, private, business, professional, company_owner, job, creator)",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUsername": { "type": "string", "minLength": 3, "maxLength": 24, "pattern": "^[a-z0-9_]+$" },
+        "profileType": { "type": "string", "enum": ["personal", "private", "business", "professional", "company_owner", "job", "creator"] },
+        "displayTitle": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "headline": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "bio": { "type": "string", "minLength": 0, "maxLength": 600 },
+        "emojiBadge": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "visibility": { "type": "string", "enum": ["public", "followers", "private"] },
+        "country": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "locationName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "currency": { "type": "string", "minLength": 3, "maxLength": 6 },
+        "category": { "type": "string", "minLength": 0, "maxLength": 48 },
+        "skills": { "type": "array", "description": "Up to 12 skill or interest tags" },
+        "experienceYears": { "type": "number" },
+        "hourlyRateUsd": { "type": "number" },
+        "companyName": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "companyStage": { "type": "string", "minLength": 0, "maxLength": 32 },
+        "teamSize": { "type": "string", "minLength": 0, "maxLength": 24 },
+        "regCountry": { "type": "string", "minLength": 0, "maxLength": 64 },
+        "taxIdLabel": { "type": "string", "minLength": 0, "maxLength": 48 },
+        "businessHours": { "type": "string", "minLength": 0, "maxLength": 64 },
+        "ctaLabel": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "shopId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "jobTitle": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "careerMode": { "type": "string", "enum": ["open_to_work", "hiring_talent", "networking"] },
+        "workMode": { "type": "string", "enum": ["remote", "hybrid", "onsite"] },
+        "salaryMinUsd": { "type": "number" },
+        "salaryMaxUsd": { "type": "number" },
+        "noticePeriod": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "relocationReady": { "type": "boolean" },
+        "resumeSummary": { "type": "string", "minLength": 0, "maxLength": 600 },
+        "portfolioUrl": { "type": "string", "minLength": 0, "maxLength": 240 },
+        "statusMood": { "type": "string", "minLength": 0, "maxLength": 100 },
+        "subscriberPerk": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "giftGoalUsd": { "type": "number" },
+        "publishCadence": { "type": "string", "minLength": 0, "maxLength": 32 },
+        "disappearingHours": { "type": "number" },
+        "redactLocation": { "type": "boolean" },
+        "stealthMode": { "type": "boolean" },
+        "bookingEnabled": { "type": "boolean" },
+        "sponsorsOpen": { "type": "boolean" },
+        "hiringActive": { "type": "boolean" },
+        "acceptsWallet": { "type": "boolean" },
+        "acceptsCod": { "type": "boolean" },
+        "dmRoutingOpen": { "type": "boolean" },
+        "backgroundMode": { "type": "string", "enum": ["preset", "pattern", "image"] },
+        "backgroundPreset": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "backgroundImageUrl": { "type": "string", "minLength": 0, "maxLength": 65536 },
+        "backgroundTint": { "type": "string", "enum": ["teal", "amber", "indigo", "emerald", "rose", "violet", "slate"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "ownerUsername", "profileType", "displayTitle", "emojiBadge", "visibility", "country", "locationName", "currency", "createdAt", "updatedAt"]
+    },
+    "Shop": {
+      "title": "Shop",
+      "description": "User-created branded storefront connected to ShareKaroo Global Marketplace",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUsername": { "type": "string", "minLength": 3, "maxLength": 24, "pattern": "^[a-z0-9_]+$" },
+        "ownerName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "ownerVerified": { "type": "boolean" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "slug": { "type": "string", "minLength": 3, "maxLength": 36, "pattern": "^[a-z0-9\\-]+$" },
+        "emoji": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "tagline": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "description": { "type": "string", "minLength": 4, "maxLength": 600 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "logoUrl": { "type": "string", "minLength": 0, "maxLength": 65536 },
+        "bannerUrl": { "type": "string", "minLength": 0, "maxLength": 65536 },
+        "country": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "cityOrVillage": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "settlementType": { "type": "string", "enum": ["city", "island", "village"] },
+        "currency": { "type": "string", "minLength": 3, "maxLength": 6 },
+        "linkedProfileType": { "type": "string", "enum": ["personal", "business", "company_owner", "creator"] },
+        "businessHours": { "type": "string", "minLength": 0, "maxLength": 64 },
+        "returnPolicy": { "type": "string", "minLength": 0, "maxLength": 200 },
+        "acceptsWallet": { "type": "boolean" },
+        "acceptsCod": { "type": "boolean" },
+        "globalShipping": { "type": "boolean" },
+        "localPickup": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["active", "paused"] },
+        "followersCount": { "type": "number" },
+        "productsCount": { "type": "number" },
+        "ordersCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "ownerUsername", "ownerName", "ownerVerified", "name", "slug", "emoji", "description", "category", "country", "cityOrVillage", "settlementType", "currency", "acceptsWallet", "acceptsCod", "globalShipping", "localPickup", "status", "followersCount", "productsCount", "ordersCount", "createdAt", "updatedAt"]
+    },
+    "ShopFollower": {
+      "title": "ShopFollower",
+      "description": "Follower edge for a shop storefront",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "createdAt"]
+    },
+    "Post": {
+      "title": "Post",
+      "description": "Global social media post with edit history tracking, scheduling, cloud drafts, soft-delete trash, and geolocation",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUsername": { "type": "string", "minLength": 3, "maxLength": 24 },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "authorAvatar": { "type": "string", "minLength": 0, "maxLength": 65536 },
+        "authorVerified": { "type": "boolean" },
+        "profileType": { "type": "string", "enum": ["personal", "private", "business", "professional", "company_owner", "job", "creator"] },
+        "profileLabel": { "type": "string", "minLength": 0, "maxLength": 64 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "mediaUrl": { "type": "string", "minLength": 0, "maxLength": 65536 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "locationName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "country": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "settlementType": { "type": "string", "enum": ["city", "island", "village"] },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "visibility": { "type": "string", "enum": ["public", "followers", "group", "private"] },
+        "intendedVisibility": { "type": "string", "enum": ["public", "followers", "group", "private"] },
+        "postStatus": { "type": "string", "enum": ["published", "scheduled", "draft"] },
+        "scheduledForMs": { "type": "number" },
+        "editCount": { "type": "number" },
+        "lastEditedAtMs": { "type": "number" },
+        "editHistory": { "type": "array", "description": "Up to 10 revision snapshots of prior edits" },
+        "tags": { "type": "array", "description": "Up to 8 topic keywords" },
+        "feelingMood": { "type": "string", "minLength": 0, "maxLength": 48 },
+        "allowComments": { "type": "boolean" },
+        "isPinned": { "type": "boolean" },
+        "isDeleted": { "type": "boolean" },
+        "deletedAtMs": { "type": "number" },
+        "groupId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "groupName": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "pageId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "pageName": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "language": { "type": "string", "minLength": 2, "maxLength": 10 },
+        "likesCount": { "type": "number" },
+        "commentsCount": { "type": "number" },
+        "sharesCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorUsername", "authorName", "authorVerified", "content", "category", "locationName", "country", "settlementType", "visibility", "language", "likesCount", "commentsCount", "sharesCount", "createdAt", "updatedAt"]
+    },
+    "PostBookmark": {
+      "title": "PostBookmark",
+      "description": "Cloud saved post bookmark organized by collection folder",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "postId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "collectionName": { "type": "string", "enum": ["Saved", "Favorites", "Read Later", "Inspiration", "Local"] },
+        "note": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "postId", "collectionName", "createdAt"]
+    },
+    "PostComment": {
+      "title": "PostComment",
+      "description": "Comment on a social post",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUsername": { "type": "string", "minLength": 3, "maxLength": 24 },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorUsername", "authorName", "content", "createdAt"]
+    },
+    "PostLike": {
+      "title": "PostLike",
+      "description": "Like marker on a post keyed by user UID",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "createdAt"]
+    },
+    "SocialPage": {
+      "title": "SocialPage",
+      "description": "Creator, business, city, island, or village community page with full branding and communication controls",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "handle": { "type": "string", "minLength": 0, "maxLength": 36 },
+        "tagline": { "type": "string", "minLength": 0, "maxLength": 140 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "description": { "type": "string", "minLength": 4, "maxLength": 500 },
+        "coverUrl": { "type": "string", "minLength": 0, "maxLength": 65536 },
+        "country": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "locationName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "websiteUrl": { "type": "string", "minLength": 0, "maxLength": 240 },
+        "ctaLabel": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "ctaUrl": { "type": "string", "minLength": 0, "maxLength": 240 },
+        "operatingHours": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "pinnedNotice": { "type": "string", "minLength": 0, "maxLength": 400 },
+        "tags": { "type": "array", "description": "Up to 8 page topic tags" },
+        "allowVisitorMessages": { "type": "boolean" },
+        "allowCommunityReplies": { "type": "boolean" },
+        "linkedShopId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "status": { "type": "string", "enum": ["active", "paused"] },
+        "followersCount": { "type": "number" },
+        "postsCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "category", "description", "country", "locationName", "followersCount", "createdAt", "updatedAt"]
+    },
+    "PageFollower": {
+      "title": "PageFollower",
+      "description": "Follower edge for a page",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "createdAt"]
+    },
+    "CommunityGroup": {
+      "title": "CommunityGroup",
+      "description": "Global or regional interest group with rules, announcements, slow mode, and member moderation controls",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "description": { "type": "string", "minLength": 4, "maxLength": 500 },
+        "coverUrl": { "type": "string", "minLength": 0, "maxLength": 65536 },
+        "region": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "category": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "rulesText": { "type": "string", "minLength": 0, "maxLength": 800 },
+        "pinnedAnnouncement": { "type": "string", "minLength": 0, "maxLength": 400 },
+        "tags": { "type": "array", "description": "Up to 8 group tags" },
+        "allowMemberPosts": { "type": "boolean" },
+        "requirePostApproval": { "type": "boolean" },
+        "allowEvents": { "type": "boolean" },
+        "allowMarketPosts": { "type": "boolean" },
+        "slowModeSeconds": { "type": "number" },
+        "welcomeMessage": { "type": "string", "minLength": 0, "maxLength": 240 },
+        "visibility": { "type": "string", "enum": ["public", "private"] },
+        "membersCount": { "type": "number" },
+        "postsCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "description", "region", "visibility", "membersCount", "createdAt", "updatedAt"]
+    },
+    "GroupMember": {
+      "title": "GroupMember",
+      "description": "Membership record inside a community group",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 0, "maxLength": 24 },
+        "displayName": { "type": "string", "minLength": 0, "maxLength": 64 },
+        "role": { "type": "string", "enum": ["owner", "moderator", "member"] },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "joinedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Encrypted 1-to-1 direct message conversation metadata and settings",
+      "type": "object",
+      "properties": {
+        "participantIds": { "type": "array", "description": "Exactly 2 participant UIDs" },
+        "participantNames": { "type": "object" },
+        "lastMessageCiphertext": { "type": "string", "minLength": 0, "maxLength": 512 },
+        "mutedBy": { "type": "array", "description": "Up to 2 participant UIDs who muted alerts" },
+        "disappearingHours": { "type": "number", "description": "0, 24, or 168 hours" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participantIds", "participantNames", "createdAt", "updatedAt"]
+    },
+    "EncryptedMessage": {
+      "title": "EncryptedMessage",
+      "description": "End-to-end encrypted direct message payload with reactions and read receipts",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ciphertext": { "type": "string", "minLength": 1, "maxLength": 32768 },
+        "iv": { "type": "string", "minLength": 8, "maxLength": 128 },
+        "algorithm": { "type": "string", "enum": ["AES-GCM-256"] },
+        "readBy": { "type": "array", "description": "Up to 2 UIDs who have read this message" },
+        "reactions": { "type": "object", "description": "Map of participant UID to reaction emoji" },
+        "deleted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "ciphertext", "iv", "algorithm", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Real-time user notification event with deep-link navigation target",
+      "type": "object",
+      "properties": {
+        "recipientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "type": {
+          "type": "string",
+          "enum": [
+            "like", "comment", "follow", "subscribe", "friend_request", "friend_accept",
+            "message", "group", "security", "system",
+            "gift_received", "money_received", "market_order", "market_sold", "market_shipped",
+            "ad_submitted", "ad_approved", "ad_rejected",
+            "donation_submitted", "donation_approved", "donation_rejected", "donation_received", "tier_updated",
+            "transfer_approved", "transfer_rejected", "wallet_alert"
+          ]
+        },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "targetSection": { "type": "string", "minLength": 0, "maxLength": 32 },
+        "targetId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientId", "actorId", "actorName", "type", "title", "body", "read", "createdAt"]
+    },
+    "AnalyticsEvent": {
+      "title": "AnalyticsEvent",
+      "description": "Interaction and performance analytics event",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "eventType": { "type": "string", "enum": ["view", "like", "bookmark", "share", "poi_discover", "offline_save"] },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "region": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "latencyMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "eventType", "targetId", "category", "region", "latencyMs", "createdAt"]
+    },
+    "VerificationRecord": {
+      "title": "VerificationRecord",
+      "description": "AI-driven biometric and document verification record",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["unverified", "verified", "needs_review"] },
+        "documentType": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "confidenceScore": { "type": "number" },
+        "biometricMatch": { "type": "boolean" },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "status", "documentType", "confidenceScore", "biometricMatch", "summary", "createdAt", "updatedAt"]
+    },
+    "FollowEdge": {
+      "title": "FollowEdge",
+      "description": "Social follow relationship",
+      "type": "object",
+      "properties": {
+        "followerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "followingId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["followerId", "followingId", "createdAt"]
+    },
+    "SubscriptionEdge": {
+      "title": "SubscriptionEdge",
+      "description": "Creator subscription edge for priority dispatch alerts",
+      "type": "object",
+      "properties": {
+        "subscriberId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["subscriberId", "targetId", "createdAt"]
+    },
+    "FriendshipEdge": {
+      "title": "FriendshipEdge",
+      "description": "Bidirectional friendship or pending friend request between two users",
+      "type": "object",
+      "properties": {
+        "users": { "type": "array", "description": "Sorted pair of 2 user UIDs" },
+        "requesterId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recipientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["pending", "accepted"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["users", "requesterId", "recipientId", "status", "createdAt", "updatedAt"]
+    },
+    "WalletAccount": {
+      "title": "WalletAccount",
+      "description": "Owner-isolated digital wallet with Current Wallet, Save Wallet, and balance visibility preference",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "balanceUsd": { "type": "number" },
+        "savingsUsd": { "type": "number" },
+        "savingsGoalUsd": { "type": "number" },
+        "hideBalance": { "type": "boolean" },
+        "currency": { "type": "string", "minLength": 3, "maxLength": 6 },
+        "totalSentUsd": { "type": "number" },
+        "totalReceivedUsd": { "type": "number" },
+        "totalFeesPaidUsd": { "type": "number" },
+        "totalGiftsSent": { "type": "number" },
+        "totalGiftsReceived": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "balanceUsd", "currency", "totalSentUsd", "totalReceivedUsd", "totalGiftsSent", "totalGiftsReceived", "createdAt", "updatedAt"]
+    },
+    "WalletTransaction": {
+      "title": "WalletTransaction",
+      "description": "Claimable or admin-reviewed money transfer, gift transfer, internal Current-Save transfer, top-up, or admin grant",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderUsername": { "type": "string", "minLength": 3, "maxLength": 24 },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "recipientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recipientUsername": { "type": "string", "minLength": 3, "maxLength": 24 },
+        "recipientName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "kind": { "type": "string", "enum": ["money", "gift", "market_payment", "topup", "donation", "vault_transfer", "admin_grant"] },
+        "amountUsd": { "type": "number" },
+        "feeUsd": { "type": "number" },
+        "netAmountUsd": { "type": "number" },
+        "currency": { "type": "string", "minLength": 3, "maxLength": 6 },
+        "fromVault": { "type": "string", "enum": ["current", "savings"] },
+        "toVault": { "type": "string", "enum": ["current", "savings"] },
+        "requiresApproval": { "type": "boolean" },
+        "approvedBy": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "approvedAt": { "type": "string", "format": "date-time" },
+        "adminNote": { "type": "string", "minLength": 0, "maxLength": 240 },
+        "reviewerUids": { "type": "array" },
+        "giftId": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "giftName": { "type": "string", "minLength": 0, "maxLength": 64 },
+        "giftEmoji": { "type": "string", "minLength": 0, "maxLength": 16 },
+        "listingId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "orderId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "campaignId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "note": { "type": "string", "minLength": 0, "maxLength": 240 },
+        "status": { "type": "string", "enum": ["pending_admin", "pending_claim", "claimed", "rejected", "refunded"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "claimedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "senderUsername", "senderName", "recipientId", "recipientUsername", "recipientName", "kind", "amountUsd", "currency", "note", "status", "createdAt"]
+    },
+    "WalletSettings": {
+      "title": "WalletSettings",
+      "description": "Global wallet toggle, inter-account transfer fee rules, check-and-balance approval policy, and team admin rights roster",
+      "type": "object",
+      "properties": {
+        "walletsEnabled": { "type": "boolean" },
+        "transferFeeEnabled": { "type": "boolean" },
+        "transferFeePercent": { "type": "number" },
+        "flatFeeUsd": { "type": "number" },
+        "requireAdminApprovalForTransfers": { "type": "boolean" },
+        "approvalThresholdUsd": { "type": "number" },
+        "teamAdminUids": { "type": "array" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["walletsEnabled", "transferFeeEnabled", "transferFeePercent", "flatFeeUsd", "requireAdminApprovalForTransfers", "approvalThresholdUsd", "teamAdminUids", "updatedBy", "updatedAt"]
+    },
+    "WalletPermission": {
+      "title": "WalletPermission",
+      "description": "Admin-managed wallet visibility, instant/approval permissions, block/ban status, and approved team wallet administration rights",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 3, "maxLength": 24 },
+        "walletVisible": { "type": "boolean" },
+        "canTransfer": { "type": "boolean" },
+        "canUseSavings": { "type": "boolean" },
+        "accountStatus": { "type": "string", "enum": ["active", "restricted", "blocked", "banned"] },
+        "requireApprovalOverride": { "type": "string", "enum": ["inherit", "instant", "always_approve"] },
+        "teamApproved": { "type": "boolean" },
+        "teamRights": { "type": "object" },
+        "adminNote": { "type": "string", "minLength": 0, "maxLength": 240 },
+        "reviewerUids": { "type": "array" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "walletVisible", "canTransfer", "canUseSavings", "accountStatus", "requireApprovalOverride", "teamApproved", "teamRights", "updatedBy", "updatedAt"]
+    },
+    "MarketListing": {
+      "title": "MarketListing",
+      "description": "Global marketplace item listed by any verified user or branded Shop",
+      "type": "object",
+      "properties": {
+        "sellerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sellerUsername": { "type": "string", "minLength": 3, "maxLength": 24 },
+        "sellerName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "sellerAvatar": { "type": "string", "minLength": 0, "maxLength": 65536 },
+        "sellerVerified": { "type": "boolean" },
+        "shopId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "shopName": { "type": "string", "minLength": 0, "maxLength": 64 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "description": { "type": "string", "minLength": 4, "maxLength": 2000 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "condition": { "type": "string", "enum": ["new", "like_new", "good", "vintage", "digital"] },
+        "priceUsd": { "type": "number" },
+        "currency": { "type": "string", "minLength": 3, "maxLength": 6 },
+        "stock": { "type": "number" },
+        "soldCount": { "type": "number" },
+        "country": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "locationName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "settlementType": { "type": "string", "enum": ["city", "island", "village"] },
+        "deliveryMethod": { "type": "string", "enum": ["global_shipping", "local_pickup", "digital"] },
+        "imageUrl": { "type": "string", "minLength": 0, "maxLength": 65536 },
+        "status": { "type": "string", "enum": ["active", "sold_out", "paused"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sellerId", "sellerUsername", "sellerName", "sellerVerified", "title", "description", "category", "condition", "priceUsd", "currency", "stock", "soldCount", "country", "locationName", "settlementType", "deliveryMethod", "status", "createdAt", "updatedAt"]
+    },
+    "MarketOrder": {
+      "title": "MarketOrder",
+      "description": "Marketplace purchase order with shipping and payment method",
+      "type": "object",
+      "properties": {
+        "listingId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "listingTitle": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "listingImageUrl": { "type": "string", "minLength": 0, "maxLength": 65536 },
+        "buyerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "buyerUsername": { "type": "string", "minLength": 3, "maxLength": 24 },
+        "buyerName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "sellerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sellerUsername": { "type": "string", "minLength": 3, "maxLength": 24 },
+        "sellerName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "quantity": { "type": "number" },
+        "unitPriceUsd": { "type": "number" },
+        "totalUsd": { "type": "number" },
+        "currency": { "type": "string", "minLength": 3, "maxLength": 6 },
+        "paymentMethod": { "type": "string", "enum": ["wallet", "cod"] },
+        "shippingName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "shippingPhone": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "shippingAddress": { "type": "string", "minLength": 4, "maxLength": 240 },
+        "shippingCountry": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "shippingPostalCode": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "status": { "type": "string", "enum": ["confirmed", "shipped", "delivered", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["listingId", "listingTitle", "buyerId", "buyerUsername", "buyerName", "sellerId", "sellerUsername", "sellerName", "quantity", "unitPriceUsd", "totalUsd", "currency", "paymentMethod", "shippingName", "shippingPhone", "shippingAddress", "shippingCountry", "shippingPostalCode", "status", "createdAt", "updatedAt"]
+    },
+    "AdSettings": {
+      "title": "AdSettings",
+      "description": "Global admin-controlled advertising placement permissions and moderation policy",
+      "type": "object",
+      "properties": {
+        "enabledPlacements": { "type": "object", "description": "Map of placement keys (status, feed, profile, marketplace, communities, explore, sidebar) to booleans" },
+        "requireAdminApproval": { "type": "boolean" },
+        "allowVideoAds": { "type": "boolean" },
+        "allowUserPromotions": { "type": "boolean" },
+        "allowPublisherCampaigns": { "type": "boolean" },
+        "feedInsertInterval": { "type": "number" },
+        "maxAdsPerFeedPage": { "type": "number" },
+        "moderatorUids": { "type": "array", "description": "Up to 10 delegated admin moderator UIDs" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["enabledPlacements", "requireAdminApproval", "allowVideoAds", "allowUserPromotions", "allowPublisherCampaigns", "feedInsertInterval", "maxAdsPerFeedPage", "updatedBy", "updatedAt"]
+    },
+    "Advertisement": {
+      "title": "Advertisement",
+      "description": "Promotional campaign, service, product, special offer, or video ad published by users, advertisers, publishers, or shop owners",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUsername": { "type": "string", "minLength": 3, "maxLength": 24 },
+        "ownerName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "ownerAvatar": { "type": "string", "minLength": 0, "maxLength": 65536 },
+        "ownerVerified": { "type": "boolean" },
+        "advertiserRole": { "type": "string", "enum": ["user", "advertiser", "publisher", "shop_owner"] },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "tagline": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "description": { "type": "string", "minLength": 4, "maxLength": 1200 },
+        "promoType": { "type": "string", "enum": ["service", "product", "offer", "video_ad", "brand"] },
+        "mediaType": { "type": "string", "enum": ["image", "video"] },
+        "mediaUrl": { "type": "string", "minLength": 0, "maxLength": 65536 },
+        "videoUrl": { "type": "string", "minLength": 0, "maxLength": 512 },
+        "offerCode": { "type": "string", "minLength": 0, "maxLength": 32 },
+        "discountLabel": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "ctaLabel": { "type": "string", "minLength": 1, "maxLength": 36 },
+        "ctaActionType": { "type": "string", "enum": ["shop", "marketplace", "profile", "message", "external"] },
+        "targetId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "ctaUrl": { "type": "string", "minLength": 0, "maxLength": 512 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 48 },
+        "country": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "settlementType": { "type": "string", "enum": ["city", "island", "village"] },
+        "placements": { "type": "array", "description": "Selected ad placements (status, feed, profile, marketplace, communities, explore, sidebar)" },
+        "linkedShopId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "budgetUsd": { "type": "number" },
+        "dailyCapUsd": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending_review", "approved", "paused", "rejected"] },
+        "adminNote": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "impressionsCount": { "type": "number" },
+        "clicksCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "ownerUsername", "ownerName", "ownerVerified", "advertiserRole", "title", "description", "promoType", "mediaType", "ctaLabel", "ctaActionType", "category", "country", "settlementType", "placements", "budgetUsd", "status", "impressionsCount", "clicksCount", "createdAt", "updatedAt"]
+    },
+    "StatusStory": {
+      "title": "StatusStory",
+      "description": "24-hour user or sponsored promotional status story supporting text, image, or video",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUsername": { "type": "string", "minLength": 3, "maxLength": 24 },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "authorAvatar": { "type": "string", "minLength": 0, "maxLength": 65536 },
+        "authorVerified": { "type": "boolean" },
+        "mediaType": { "type": "string", "enum": ["image", "video", "text"] },
+        "caption": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "mediaUrl": { "type": "string", "minLength": 0, "maxLength": 65536 },
+        "videoUrl": { "type": "string", "minLength": 0, "maxLength": 512 },
+        "bgGradient": { "type": "string", "minLength": 0, "maxLength": 64 },
+        "isSponsored": { "type": "boolean" },
+        "adId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "offerCode": { "type": "string", "minLength": 0, "maxLength": 32 },
+        "ctaLabel": { "type": "string", "minLength": 0, "maxLength": 36 },
+        "ctaUrl": { "type": "string", "minLength": 0, "maxLength": 512 },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "viewsCount": { "type": "number" },
+        "expiresAtMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorUsername", "authorName", "authorVerified", "mediaType", "isSponsored", "visibility", "viewsCount", "expiresAtMs", "createdAt"]
+    },
+    "DonationSettings": {
+      "title": "DonationSettings",
+      "description": "Global admin toggle and policies governing the Donations page",
+      "type": "object",
+      "properties": {
+        "donationsPageEnabled": { "type": "boolean" },
+        "requireVerifiedCreator": { "type": "boolean" },
+        "requireAdminApproval": { "type": "boolean" },
+        "allowAnonymousDonors": { "type": "boolean" },
+        "minGoalUsd": { "type": "number" },
+        "maxGoalUsd": { "type": "number" },
+        "featuredCampaignId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "platformNotice": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["donationsPageEnabled", "requireVerifiedCreator", "requireAdminApproval", "allowAnonymousDonors", "minGoalUsd", "maxGoalUsd", "updatedBy", "updatedAt"]
+    },
+    "DonationCampaign": {
+      "title": "DonationCampaign",
+      "description": "Verified fundraising campaign requiring Admin approval before collecting donations",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUsername": { "type": "string", "minLength": 3, "maxLength": 24 },
+        "ownerName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "ownerAvatar": { "type": "string", "minLength": 0, "maxLength": 65536 },
+        "ownerVerified": { "type": "boolean" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "tagline": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "story": { "type": "string", "minLength": 10, "maxLength": 3000 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "purposeTag": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "coverUrl": { "type": "string", "minLength": 0, "maxLength": 65536 },
+        "videoUrl": { "type": "string", "minLength": 0, "maxLength": 512 },
+        "beneficiaryName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "goalUsd": { "type": "number" },
+        "raisedUsd": { "type": "number" },
+        "donorsCount": { "type": "number" },
+        "currency": { "type": "string", "minLength": 3, "maxLength": 6 },
+        "country": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "locationName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "settlementType": { "type": "string", "enum": ["city", "island", "village"] },
+        "urgencyLevel": { "type": "string", "enum": ["standard", "urgent", "emergency"] },
+        "allowWalletDonations": { "type": "boolean" },
+        "allowDirectPledge": { "type": "boolean" },
+        "payoutNote": { "type": "string", "minLength": 0, "maxLength": 240 },
+        "featured": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["pending_review", "approved", "paused", "completed", "rejected"] },
+        "adminNote": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "deadlineMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "ownerUsername", "ownerName", "ownerVerified", "title", "story", "category", "purposeTag", "beneficiaryName", "goalUsd", "raisedUsd", "donorsCount", "currency", "country", "locationName", "settlementType", "urgencyLevel", "allowWalletDonations", "allowDirectPledge", "featured", "status", "createdAt", "updatedAt"]
+    },
+    "DonationRecord": {
+      "title": "DonationRecord",
+      "description": "Donation contribution and support message for an approved campaign",
+      "type": "object",
+      "properties": {
+        "campaignId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "campaignTitle": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "organizerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "organizerUsername": { "type": "string", "minLength": 3, "maxLength": 24 },
+        "donorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "donorUsername": { "type": "string", "minLength": 3, "maxLength": 24 },
+        "donorName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "amountUsd": { "type": "number" },
+        "currency": { "type": "string", "minLength": 3, "maxLength": 6 },
+        "paymentMethod": { "type": "string", "enum": ["wallet", "pledge"] },
+        "transactionId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "anonymous": { "type": "boolean" },
+        "message": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "thankYouReply": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "status": { "type": "string", "enum": ["completed", "pledged", "thanked"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["campaignId", "campaignTitle", "organizerId", "organizerUsername", "donorId", "donorUsername", "donorName", "amountUsd", "currency", "paymentMethod", "anonymous", "status", "createdAt", "updatedAt"]
+    },
+    "AdminGovernance": {
+      "title": "AdminGovernance",
+      "description": "Global admin-customizable user classification lists, personality keywords, and feature access matrix",
+      "type": "object",
+      "properties": {
+        "classOrder": { "type": "array" },
+        "classifications": { "type": "object" },
+        "availableKeywords": { "type": "array" },
+        "platformFeatures": { "type": "object" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classOrder", "classifications", "availableKeywords", "platformFeatures", "updatedBy", "updatedAt"]
+    },
+    "UserClassification": {
+      "title": "UserClassification",
+      "description": "Admin-assigned user classification tier, personality keywords, and feature access overrides",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 3, "maxLength": 24 },
+        "primaryClassId": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "assignedClasses": { "type": "array" },
+        "personalityKeywords": { "type": "array" },
+        "badgeVisible": { "type": "boolean" },
+        "publicEndorsement": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "featureOverrides": { "type": "object" },
+        "assignedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "primaryClassId", "assignedClasses", "personalityKeywords", "badgeVisible", "assignedBy", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/publicProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Public user profiles without PII"
+    },
+    "/userPrivate/{userId}": {
+      "schema": { "$ref": "#/entities/UserPrivate" },
+      "description": "Owner-only PII, MFA, recovery codes, notification preferences, and sync settings"
+    },
+    "/usernames/{username}": {
+      "schema": { "$ref": "#/entities/UsernameClaim" },
+      "description": "Unique lowercase handle registry"
+    },
+    "/identityProfiles/{profileId}": {
+      "schema": { "$ref": "#/entities/IdentityProfile" },
+      "description": "Up to 7 specialized profiles under 1 user ID"
+    },
+    "/shops/{shopId}": {
+      "schema": { "$ref": "#/entities/Shop" },
+      "description": "User-created shops and storefronts"
+    },
+    "/shops/{shopId}/followers/{userId}": {
+      "schema": { "$ref": "#/entities/ShopFollower" },
+      "description": "Shop storefront followers"
+    },
+    "/posts/{postId}": {
+      "schema": { "$ref": "#/entities/Post" },
+      "description": "Global social feed posts"
+    },
+    "/posts/{postId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/PostComment" },
+      "description": "Comments under a post"
+    },
+    "/posts/{postId}/likes/{userId}": {
+      "schema": { "$ref": "#/entities/PostLike" },
+      "description": "Likes on a post"
+    },
+    "/bookmarks/{bookmarkId}": {
+      "schema": { "$ref": "#/entities/PostBookmark" },
+      "description": "User cloud bookmarks organized by collection"
+    },
+    "/pages/{pageId}": {
+      "schema": { "$ref": "#/entities/SocialPage" },
+      "description": "Creator, city, island, and village pages"
+    },
+    "/pages/{pageId}/followers/{userId}": {
+      "schema": { "$ref": "#/entities/PageFollower" },
+      "description": "Page followers"
+    },
+    "/groups/{groupId}": {
+      "schema": { "$ref": "#/entities/CommunityGroup" },
+      "description": "Community groups"
+    },
+    "/groups/{groupId}/members/{userId}": {
+      "schema": { "$ref": "#/entities/GroupMember" },
+      "description": "Group membership subcollection"
+    },
+    "/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Encrypted DM threads and thread settings"
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/EncryptedMessage" },
+      "description": "Encrypted DM messages with read receipts and reactions"
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Real-time notifications"
+    },
+    "/analyticsEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/AnalyticsEvent" },
+      "description": "User interaction and performance analytics"
+    },
+    "/verificationRecords/{userId}": {
+      "schema": { "$ref": "#/entities/VerificationRecord" },
+      "description": "AI biometric and document verification records"
+    },
+    "/follows/{followId}": {
+      "schema": { "$ref": "#/entities/FollowEdge" },
+      "description": "Follower/following graph edges"
+    },
+    "/subscriptions/{subId}": {
+      "schema": { "$ref": "#/entities/SubscriptionEdge" },
+      "description": "Priority creator subscription edges"
+    },
+    "/friendships/{friendshipId}": {
+      "schema": { "$ref": "#/entities/FriendshipEdge" },
+      "description": "Mutual friendships and pending friend requests"
+    },
+    "/wallets/{userId}": {
+      "schema": { "$ref": "#/entities/WalletAccount" },
+      "description": "Owner-isolated wallet balances and gift counters"
+    },
+    "/transactions/{txId}": {
+      "schema": { "$ref": "#/entities/WalletTransaction" },
+      "description": "Claimable P2P money transfers, gifts, and marketplace payouts"
+    },
+    "/marketListings/{listingId}": {
+      "schema": { "$ref": "#/entities/MarketListing" },
+      "description": "Global marketplace items listed for sale"
+    },
+    "/marketOrders/{orderId}": {
+      "schema": { "$ref": "#/entities/MarketOrder" },
+      "description": "Marketplace orders between buyers and sellers"
+    },
+    "/adSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/AdSettings" },
+      "description": "Global admin-controlled ad placements and moderation settings"
+    },
+    "/advertisements/{adId}": {
+      "schema": { "$ref": "#/entities/Advertisement" },
+      "description": "Promotional campaigns, services, products, offers, and video ads"
+    },
+    "/statusStories/{storyId}": {
+      "schema": { "$ref": "#/entities/StatusStory" },
+      "description": "Public 24-hour user and promotional status stories"
+    },
+    "/donationSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/DonationSettings" },
+      "description": "Global admin toggle and policies for the Donations page"
+    },
+    "/donationCampaigns/{campaignId}": {
+      "schema": { "$ref": "#/entities/DonationCampaign" },
+      "description": "Verified and admin-approved donation campaigns"
+    },
+    "/donations/{donationId}": {
+      "schema": { "$ref": "#/entities/DonationRecord" },
+      "description": "Donation contributions and messages of support"
+    },
+    "/adminGovernance/{docId}": {
+      "schema": { "$ref": "#/entities/AdminGovernance" },
+      "description": "Admin-customizable user classification tiers, personality keywords, and feature permissions"
+    },
+    "/userClassifications/{userId}": {
+      "schema": { "$ref": "#/entities/UserClassification" },
+      "description": "Publicly visible admin-assigned user classification badges, personality keywords, and access overrides"
+    },
+    "/walletSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/WalletSettings" },
+      "description": "Global wallet toggle, fee rates, approval policy, and approved team wallet admins"
+    },
+    "/walletPermissions/{userId}": {
+      "schema": { "$ref": "#/entities/WalletPermission" },
+      "description": "Per-user wallet permissions, visibility toggle, block/ban status, and team administration rights"
+    }
+  }
+}
